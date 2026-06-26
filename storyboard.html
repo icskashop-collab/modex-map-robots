@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MODX · sitemap.xml и robots.txt — раскадровка</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    *{box-sizing:border-box}
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10161c;color:#17222b;font-family:"Segoe UI",Arial,sans-serif}
+    button{font:inherit}
+    #wrap{position:absolute;left:0;top:0;transform-origin:0 0}
+    #stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:#edf1f4}
+    .frame-bg{position:absolute;inset:0;background:linear-gradient(180deg,#f7f9fa 0,#e9eef2 100%)}
+
+    .side{position:absolute;left:0;top:0;width:94px;height:1080px;background:#243746;color:#a9bac6}
+    .side-logo{height:78px;background:#1b2b36;display:grid;place-items:center;color:#fff;font-size:34px;font-weight:800}
+    .side-ver{height:32px;display:grid;place-items:center;border-bottom:1px solid #304755;color:#8ca3b2;font-size:13px}
+    .side-item{height:108px;border-bottom:1px solid #304755;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;font-size:13px}
+    .side-ico{font-size:28px;color:#d7e1e7;line-height:1}
+
+    .tree{position:absolute;left:94px;top:0;width:306px;height:1080px;background:#fff;border-right:1px solid #d6dee4;padding:18px 16px;color:#3b4a54}
+    .tree-title{display:flex;align-items:center;gap:9px;font-size:20px;font-weight:700;margin-bottom:16px}
+    .tree-mark{width:18px;height:18px;border-radius:50%;background:#5cb85c;box-shadow:0 0 0 4px #e4f4e4}
+    .tree-tabs{display:flex;gap:17px;border-bottom:1px solid #e3e8ec;padding-bottom:11px;margin-bottom:10px;color:#667783;font-size:15px}
+    .tree-tabs b{color:#2478bb}
+    .tree-root{font-size:17px;font-weight:700;padding:10px 0 8px}
+    .tree-row{height:36px;display:flex;align-items:center;padding-left:24px;font-size:16px;color:#44545f;border-radius:4px}
+    .tree-row.active{background:#eaf4fb;color:#176da9;font-weight:700}
+    .tree-row.new{color:#2b7f42;font-weight:700}
+
+    .work{position:absolute;left:400px;top:0;width:1520px;height:1080px;padding:26px 34px 0}
+    .crumb{font-size:26px;font-weight:500;color:#34434d;margin-bottom:20px}
+    .crumb b{color:#0d1820}
+    .top-actions{position:absolute;top:24px;right:34px;display:flex;gap:12px}
+    .action{height:44px;min-width:112px;padding:0 22px;border-radius:5px;border:1px solid #c4ccd2;background:#fff;color:#2c3b45;display:grid;place-items:center;font-size:17px}
+    .save{background:#5cb85c;border-color:#4da64d;color:#fff;font-weight:700}
+    .tabs{display:flex;gap:32px;border-bottom:1px solid #d4dce2;margin-bottom:26px;color:#60717d;font-size:18px}
+    .tab{padding:9px 4px 15px}
+    .tab.active{color:#1d2a33;font-weight:700;box-shadow:inset 0 -3px 0 #2f8fd8}
+    .form{display:grid;grid-template-columns:1fr 306px;gap:28px}
+    .left-form{min-width:0}
+    .row{display:flex;gap:24px;margin-bottom:20px}
+    .field{flex:1;min-width:0}
+    .field.alias{max-width:315px}
+    .label{font-size:16px;font-weight:700;color:#34434d;margin:0 0 7px}
+    .input{height:44px;border:1px solid #c3ccd2;border-radius:4px;background:#fff;display:flex;align-items:center;padding:0 13px;color:#14212a;font-size:18px}
+    .input.big{height:82px;align-items:flex-start;padding-top:11px}
+    .content-label{margin-top:6px}
+    .editor-tools{height:43px;border:1px solid #c3ccd2;border-bottom:0;background:#f6f8f9;display:flex;align-items:center;gap:6px;padding:7px}
+    .tool-dot{width:25px;height:24px;background:#fff;border:1px solid #d8dee2;border-radius:3px}
+    .editor{height:308px;border:1px solid #c3ccd2;background:#fff;color:#15212a;font:18px/1.48 Consolas,"Courier New",monospace;white-space:pre-wrap;padding:15px}
+    .editor.code{padding:0;counter-reset:ln}
+    .line{display:flex;min-height:29px}
+    .line-num{width:52px;flex:none;background:#f0f3f5;color:#8a9aa6;text-align:right;padding:1px 12px 0 0;border-right:1px solid #e2e7eb;margin-right:14px}
+    .line-text{padding-top:1px}
+    .toggle{margin-top:12px;display:flex;align-items:center;gap:10px;color:#34434d;font-size:16px}
+    .check{width:21px;height:21px;border-radius:4px;border:2px solid #697b87;background:#fff;display:inline-grid;place-items:center;color:#fff;font-weight:900}
+    .check.on{background:#2f8fd8;border-color:#2f8fd8}
+    .check.on:before{content:"✓";font-size:16px;line-height:1}
+
+    .rcol{min-width:0}
+    .panel{background:#fff;border:1px solid #dfe6eb;border-radius:6px;padding:16px 18px;margin-bottom:18px}
+    .panel-title{font-size:18px;font-weight:700;color:#34434d;margin-bottom:14px}
+    .switch-row{display:flex;align-items:center;gap:12px;min-height:34px;color:#43535e;font-size:16px}
+    .switch{width:46px;height:24px;border-radius:14px;background:#c4ccd1;position:relative;flex:none}
+    .switch:after{content:"";position:absolute;left:2px;top:2px;width:20px;height:20px;border-radius:50%;background:#fff}
+    .switch.on{background:#5cb85c}
+    .switch.on:after{left:24px}
+    .select{height:43px;border:1px solid #c3ccd2;border-radius:4px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:16px;color:#17242e}
+    .dropdown{position:absolute;right:34px;top:338px;width:306px;background:#fff;border:1px solid #b8c4cc;box-shadow:0 16px 36px rgba(20,31,39,.25);z-index:12}
+    .drop-row{height:42px;display:flex;align-items:center;padding:0 14px;border-bottom:1px solid #edf1f4;color:#34434d;font-size:16px}
+    .drop-row.pick{background:#e8f4fb;color:#176da9;font-weight:700}
+    .drop-row.current{background:#f5f7f8;font-weight:700}
+
+    .settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-right:326px}
+    .settings-card{background:#fff;border:1px solid #dfe6eb;border-radius:6px;padding:22px}
+    .setting-field{margin-bottom:24px}
+    .setting-line{display:flex;align-items:center;gap:12px;min-height:38px;color:#43535e;font-size:17px}
+    .toggle-box{padding:10px 8px;border-radius:7px}
+
+    .modal-bg{position:absolute;inset:0;background:rgba(18,28,35,.48);display:grid;place-items:center;z-index:20}
+    .modal{width:660px;background:#fff;border-radius:8px;box-shadow:0 22px 60px rgba(0,0,0,.38);overflow:hidden}
+    .modal-head{height:58px;background:#f1f4f6;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:21px;font-weight:800;color:#17242e}
+    .modal-body{padding:26px 24px 20px;font-size:18px;line-height:1.58;color:#455660}
+    .modal-foot{display:flex;justify-content:center;gap:14px;padding:0 24px 26px}
+    .modal-btn{height:44px;min-width:92px;border-radius:5px;border:1px solid #c3ccd2;display:grid;place-items:center;font-size:17px;font-weight:700;background:#fff}
+    .modal-btn.yes{background:#5cb85c;color:#fff;border-color:#4da64d}
+
+    .browser{position:absolute;inset:0;background:#fff}
+    .browser-bar{height:66px;background:#dfe4e8;display:flex;align-items:center;gap:14px;padding:0 20px}
+    .browser-buttons{font-size:24px;color:#46545e;letter-spacing:0}
+    .browser-url{height:39px;flex:1;border-radius:20px;background:#fff;display:flex;align-items:center;padding:0 18px;font-size:18px;color:#17242e}
+    .browser-body{padding:28px 38px;font:19px/1.66 Consolas,"Courier New",monospace;color:#17242e;white-space:pre-wrap}
+    .tag{color:#1d7f38}.attr{color:#7b4cc2}
+
+    .cover{position:absolute;inset:0;background:#1f313d;color:#fff;display:flex;align-items:center;justify-content:center;padding:80px}
+    .cover:before{content:"";position:absolute;left:0;top:0;width:44%;height:100%;background:#243746}
+    .cover-card{position:relative;width:1540px;display:grid;grid-template-columns:430px 1fr;gap:70px;align-items:center}
+    .cover-mark{width:270px;height:270px;border-radius:50%;border:13px solid #5cb85c;display:grid;place-items:center;font-size:138px;font-weight:900;background:#1a2933;box-shadow:0 30px 70px rgba(0,0,0,.28)}
+    .cover-kicker{font-size:24px;color:#79d38c;font-weight:800;text-transform:uppercase;margin-bottom:20px}
+    .cover h1{font-size:78px;line-height:1.13;margin:0 0 24px;color:#fff}
+    .cover p{font-size:31px;line-height:1.38;margin:0;color:#c5d3dc}
+    .tip-list{display:grid;gap:18px;margin-top:30px}
+    .tip{font-size:26px;line-height:1.38;background:rgba(255,255,255,.08);border-left:6px solid #5cb85c;padding:18px 24px;border-radius:6px;color:#e4edf2}
+    .tip b{color:#ffe07d}
+
+    .focus{outline:5px solid #ff4949;outline-offset:4px;box-shadow:0 0 0 9px rgba(255,73,73,.22),0 0 30px rgba(255,73,73,.55);border-radius:6px;position:relative;z-index:10}
+    .focus:before{content:"";position:absolute;right:18px;top:-48px;width:0;height:0;border-top:18px solid transparent;border-bottom:18px solid transparent;border-left:34px solid #ff4949;transform:rotate(58deg);filter:drop-shadow(0 3px 4px rgba(0,0,0,.25));z-index:30}
+    .focus:after{content:attr(data-note);position:absolute;right:44px;top:-78px;min-width:210px;background:#ff4949;color:#fff;font-size:21px;font-weight:800;line-height:1.2;padding:10px 14px;border-radius:5px;box-shadow:0 10px 22px rgba(0,0,0,.22);z-index:31}
+    .no-label:after{display:none}
+
+    .counter{position:absolute;top:24px;right:34px;background:rgba(12,20,26,.84);color:#fff;border-radius:22px;padding:8px 18px;font-size:22px;font-weight:800;z-index:45}
+    .caption{position:absolute;left:0;right:0;bottom:0;min-height:224px;background:linear-gradient(180deg,rgba(10,16,21,0),rgba(10,16,21,.94) 34%);padding:58px 62px 34px;color:#fff;z-index:40}
+    .pill{display:inline-flex;align-items:center;height:32px;border-radius:18px;background:#2f8fd8;padding:0 16px;font-size:20px;font-weight:800;margin-bottom:14px}
+    .pill.robot{background:#df842f}
+    .step-title{font-size:42px;line-height:1.16;font-weight:850;margin-bottom:9px}
+    .instruction{font-size:29px;line-height:1.36;color:#dce7ee;max-width:1560px}
+    .warning{display:inline-block;margin-top:14px;max-width:1570px;border-radius:8px;background:#bd2f26;color:#fff;padding:12px 20px;font-size:25px;line-height:1.32;font-weight:650}
+    .warning b{color:#ffe27a}
+
+    #toolbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);height:52px;display:flex;align-items:center;gap:10px;background:#1a242c;border:1px solid #34444f;border-radius:28px;padding:8px 12px;z-index:100}
+    #toolbar button{height:36px;border:0;border-radius:19px;background:#2f3d47;color:#fff;padding:0 16px;cursor:pointer}
+    #toolbar button:hover{background:#3d4e5a}
+    #toolbar .export{background:#5cb85c;font-weight:700}
+    #pos{color:#aebbc4;font-size:14px;padding:0 7px;min-width:64px;text-align:center}
+    #hint{position:fixed;left:14px;top:12px;color:#7b8b96;font-size:13px;z-index:100}
+  </style>
+</head>
+<body>
+  <div id="wrap"><main id="stage"></main></div>
+  <div id="hint">← → листать · экспорт сохраняет PNG 1920×1080</div>
+  <nav id="toolbar" aria-label="Навигация">
+    <button type="button" id="prevBtn">‹ Назад</button>
+    <span id="pos">1 / 1</span>
+    <button type="button" id="nextBtn">Вперёд ›</button>
+    <button type="button" class="export" id="exportBtn">Скачать кадры (PNG)</button>
+  </nav>
+
+  <script>
+    const stage = document.getElementById("stage");
+    const wrap = document.getElementById("wrap");
+    const pos = document.getElementById("pos");
+    let current = 0;
+
+    const sitemapBody = `&lt;<span class="tag">urlset</span> <span class="attr">xmlns</span>="http://www.sitemaps.org/schemas/sitemap/0.9"&gt;
+  &lt;<span class="tag">url</span>&gt;
+    &lt;<span class="tag">loc</span>&gt;https://сайт.ru/&lt;/<span class="tag">loc</span>&gt;
+    &lt;<span class="tag">lastmod</span>&gt;2026-06-26&lt;/<span class="tag">lastmod</span>&gt;
+    &lt;<span class="tag">priority</span>&gt;1.0&lt;/<span class="tag">priority</span>&gt;
+  &lt;/<span class="tag">url</span>&gt;
+  &lt;<span class="tag">url</span>&gt;
+    &lt;<span class="tag">loc</span>&gt;https://сайт.ru/o-servise&lt;/<span class="tag">loc</span>&gt;
+  &lt;/<span class="tag">url</span>&gt;
+  &lt;<span class="tag">url</span>&gt;
+    &lt;<span class="tag">loc</span>&gt;https://сайт.ru/garantiya&lt;/<span class="tag">loc</span>&gt;
+  &lt;/<span class="tag">url</span>&gt;
+  &lt;<span class="tag">url</span>&gt;
+    &lt;<span class="tag">loc</span>&gt;https://сайт.ru/kontakty&lt;/<span class="tag">loc</span>&gt;
+  &lt;/<span class="tag">url</span>&gt;
+&lt;/<span class="tag">urlset</span>&gt;`;
+
+    const robotsLines = [
+      "User-agent: *",
+      "Disallow: /manager/",
+      "Disallow: /connectors/",
+      "Disallow: /core/",
+      "Disallow: /assets/components/",
+      "Disallow: /*?",
+      "Allow: /",
+      "",
+      "Sitemap: https://сайт.ru/sitemap.xml"
+    ];
+
+    const slides = [
+      {type:"cover", kicker:"MODX Revolution 3.0.x", title:"sitemap.xml и robots.txt<br>в админке MODX", subtitle:"Раскадровка видео-инструкции: каждый кадр — отдельное действие"},
+      {part:"sitemap", step:1, type:"admin", title:"Создаём новый ресурс", instruction:"В дереве сайта выбираем создание ресурса. Открывается форма «Документ».", highlight:"tree-new", note:"Создать ресурс"},
+      {part:"sitemap", step:2, type:"admin", title:"Заполняем заголовок и псевдоним", instruction:"Заголовок = sitemap.xml, Псевдоним = sitemap.", warning:"Псевдоним пишется <b>без .xml</b>: расширение добавит тип содержимого. Иначе получится sitemap.xml.xml.", state:{title:"sitemap.xml", alias:"sitemap"}, highlight:"alias", note:"без .xml"},
+      {part:"sitemap", step:3, type:"admin", title:"Снимаем Toggle Editor", instruction:"Отключаем визуальный редактор под полем «Содержимое». Нужен чистый текст.", state:{title:"sitemap.xml", alias:"sitemap", editorOff:true}, highlight:"toggle", note:"выключить"},
+      {part:"sitemap", step:4, type:"admin", title:"Вставляем сниппет карты сайта", instruction:"В поле «Содержимое» вписываем вызов сниппета [[!pdoSitemap]].", state:{title:"sitemap.xml", alias:"sitemap", editorOff:true, content:"[[!pdoSitemap]]"}, highlight:"content", note:"вписать сюда"},
+      {part:"sitemap", step:5, type:"admin", title:"Выбираем пустой шаблон", instruction:"В правой колонке раскрываем блок «Шаблон» и выбираем «(пустой шаблон)».", state:{title:"sitemap.xml", alias:"sitemap", editorOff:true, content:"[[!pdoSitemap]]", dropdown:true}, highlight:"template", note:"пустой шаблон"},
+      {part:"sitemap", step:6, type:"admin", title:"Подтверждаем смену шаблона", instruction:"В модальном окне «Предупреждение!» нажимаем «Да». MODX временно сохранит ресурс и перезагрузит страницу.", state:{title:"sitemap.xml", alias:"sitemap", editorOff:true, content:"[[!pdoSitemap]]", template:"(пустой шаблон)", modal:true}, highlight:"modal-yes", note:"нажать «Да»"},
+      {part:"sitemap", step:7, type:"settings", title:"Ставим тип содержимого XML", instruction:"Открываем вкладку «Настройки» и меняем «Тип содержимого» на XML.", state:{resource:"sitemap.xml", contentType:"XML", htmlEditor:true, searchable:true}, highlight:"content-type", note:"XML"},
+      {part:"sitemap", step:8, type:"settings", title:"Выключаем редактор и поиск", instruction:"Отключаем «Использовать HTML-редактор» и «Доступен для поиска».", warning:"Это второй важный стоп-кран: HTML-редактор может добавить &lt;p&gt; и сломать XML.", state:{resource:"sitemap.xml", contentType:"XML", htmlEditor:false, searchable:false}, highlight:"settings-toggles", note:"оба выключить"},
+      {part:"sitemap", step:9, type:"admin", title:"Публикуем ресурс", instruction:"Возвращаемся на вкладку «Документ» и включаем тумблер «Опубликован».", warning:"Если содержимое стало <b>&lt;p&gt;[[!pdoSitemap]]&lt;/p&gt;</b>, очищаем поле и вводим [[!pdoSitemap]] заново.", state:{resource:"sitemap.xml", title:"sitemap.xml", alias:"sitemap", editorOff:true, content:"[[!pdoSitemap]]", template:"(пустой шаблон)", published:true}, highlight:"published", note:"включить"},
+      {part:"sitemap", step:10, type:"admin", title:"Сохраняем sitemap.xml", instruction:"Нажимаем зелёную кнопку «Сохранить» в правом верхнем углу.", state:{resource:"sitemap.xml", title:"sitemap.xml", alias:"sitemap", editorOff:true, content:"[[!pdoSitemap]]", template:"(пустой шаблон)", published:true}, highlight:"save", note:"сохранить"},
+      {part:"sitemap", step:11, type:"browser", title:"Проверяем XML", instruction:"Открываем https://сайт.ru/sitemap.xml. В ответе должен быть XML со списком страниц.", url:"https://сайт.ru/sitemap.xml", body:sitemapBody},
+      {part:"robots", step:12, type:"admin", title:"Создаём ресурс robots.txt", instruction:"Снова создаём ресурс. Заголовок = robots.txt, Псевдоним = robots.", warning:"Псевдоним пишется <b>без .txt</b>. Расширение добавит тип Text.", state:{title:"robots.txt", alias:"robots"}, highlight:"alias", note:"без .txt"},
+      {part:"robots", step:13, type:"admin", title:"Вписываем директивы robots", instruction:"Снимаем «Toggle Editor» и вставляем правила с переносами строк.", warning:"Для robots.txt переносы строк важны. Визуальный редактор должен быть выключен.", state:{title:"robots.txt", alias:"robots", editorOff:true, contentLines:robotsLines}, highlight:"content", note:"строки отдельно"},
+      {part:"robots", step:14, type:"admin", title:"Ставим пустой шаблон", instruction:"В блоке «Шаблон» выбираем «(пустой шаблон)» и подтверждаем предупреждение кнопкой «Да».", state:{title:"robots.txt", alias:"robots", editorOff:true, contentLines:robotsLines, dropdown:true}, highlight:"template", note:"пустой шаблон"},
+      {part:"robots", step:15, type:"settings", title:"Настройки для robots.txt", instruction:"Тип содержимого = Text. Тумблеры «Использовать HTML-редактор» и «Доступен для поиска» выключены.", state:{resource:"robots.txt", contentType:"Text", htmlEditor:false, searchable:false}, highlight:"content-type", note:"Text"},
+      {part:"robots", step:16, type:"admin", title:"Публикуем и проверяем переносы", instruction:"Включаем «Опубликован» и убеждаемся, что каждая директива осталась на своей строке.", warning:"Если строки склеились или появились теги <b>&lt;p&gt;</b>: Ctrl+A, удалить, вписать заново <b>с переносами строк</b>.", state:{resource:"robots.txt", title:"robots.txt", alias:"robots", editorOff:true, contentLines:robotsLines, template:"(пустой шаблон)", published:true}, highlight:"published", note:"включить"},
+      {part:"robots", step:17, type:"admin", title:"Сохраняем robots.txt", instruction:"Нажимаем «Сохранить».", state:{resource:"robots.txt", title:"robots.txt", alias:"robots", editorOff:true, contentLines:robotsLines, template:"(пустой шаблон)", published:true}, highlight:"save", note:"сохранить"},
+      {part:"robots", step:18, type:"browser", title:"Проверяем текстовый файл", instruction:"Открываем https://сайт.ru/robots.txt. На экране чистый текст в столбик, без HTML-тегов.", url:"https://сайт.ru/robots.txt", body:robotsLines.join("\\n")},
+      {type:"cover", kicker:"Финальный кадр", title:"Две проверки перед сдачей", tips:[
+        "<b>Псевдонимы:</b> sitemap и robots, без расширений.",
+        "<b>Редактор:</b> Toggle Editor и HTML-редактор выключены.",
+        "<b>Фронтенд:</b> sitemap.xml отдаёт XML, robots.txt отдаёт чистый текст."
+      ]}
+    ];
+
+    function focus(name, key, note, extra) {
+      if (name !== key) return extra || "";
+      return `${extra || ""} focus${note ? "" : " no-label"}`.trim() + (note ? `" data-note="${note}` : "");
+    }
+
+    function side() {
+      return `<aside class="side">
+        <div class="side-logo">M</div>
+        <div class="side-ver">3.0.6-pl</div>
+        <div class="side-item"><span class="side-ico">▤</span><span>Содержимое</span></div>
+        <div class="side-item"><span class="side-ico">▧</span><span>Медиа</span></div>
+        <div class="side-item"><span class="side-ico">◫</span><span>Пакеты</span></div>
+        <div class="side-item"><span class="side-ico">≣</span><span>Управление</span></div>
+      </aside>`;
+    }
+
+    function tree(active, note) {
+      const newCls = focus(active, "tree-new", note, "tree-row new");
+      return `<section class="tree">
+        <div class="tree-title"><span class="tree-mark"></span><span>MODX Revolution</span></div>
+        <div class="tree-tabs"><b>Ресурсы</b><span>Элементы</span><span>Файлы</span></div>
+        <div class="tree-root">▾ Website</div>
+        <div class="${newCls}">＋ Создать ресурс</div>
+        <div class="tree-row">▢ Главная (1)</div>
+        <div class="tree-row">▢ О сервисе (2)</div>
+        <div class="tree-row">▢ Гарантия (3)</div>
+        <div class="tree-row">▢ Акции (4)</div>
+        <div class="tree-row">▢ Доставка (5)</div>
+        <div class="tree-row">▢ Контакты (6)</div>
+        <div class="tree-row">▢ Политика (7)</div>
+        <div class="tree-row">▸ ▢ Тип техники (8)</div>
+      </section>`;
+    }
+
+    function editor(state, active, note) {
+      const tools = state.editorOff ? "" : `<div class="editor-tools">${Array.from({length:22}, () => `<span class="tool-dot"></span>`).join("")}</div>`;
+      const contentClass = focus(active, "content", note, state.contentLines ? "editor code" : "editor");
+      if (state.contentLines) {
+        return `${tools}<div class="${contentClass}">${state.contentLines.map((line, i) => `<div class="line"><span class="line-num">${i + 1}</span><span class="line-text">${line || "&nbsp;"}</span></div>`).join("")}</div>`;
+      }
+      return `${tools}<div class="${contentClass}">${state.content || ""}</div>`;
+    }
+
+    function rightColumn(state, active, note) {
+      const published = focus(active, "published", note, "switch-row");
+      const template = focus(active, "template", note, "select");
+      return `<aside class="rcol">
+        <div class="panel">
+          <div class="panel-title">Публикация</div>
+          <div class="${published}"><span class="switch ${state.published ? "on" : ""}"></span><span>Опубликован</span></div>
+          <div class="switch-row"><span class="switch"></span><span>Удалён</span></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">Шаблон</div>
+          <div class="label">Шаблон</div>
+          <div class="${template}"><span>${state.template || "Main"}</span><span>▾</span></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">Поведение в меню</div>
+          <div class="switch-row"><span class="switch on"></span><span>Показывать в меню</span></div>
+        </div>
+      </aside>`;
+    }
+
+    function admin(slide) {
+      const state = slide.state || {};
+      const h = slide.highlight;
+      const note = slide.note;
+      const saveCls = focus(h, "save", note, "action save");
+      const aliasCls = focus(h, "alias", note, "input");
+      const toggleCls = focus(h, "toggle", note, "toggle");
+      const dropdown = state.dropdown ? `<div class="dropdown">
+        <div class="drop-row pick">✓ (пустой шаблон)</div>
+        <div class="drop-row current">Main</div>
+        <div class="drop-row">Акции</div>
+        <div class="drop-row">Гарантия</div>
+        <div class="drop-row">Главная</div>
+        <div class="drop-row">Доставка</div>
+      </div>` : "";
+      const modal = state.modal ? `<div class="modal-bg">
+        <div class="modal">
+          <div class="modal-head"><span>Предупреждение!</span><span>×</span></div>
+          <div class="modal-body">Вы уверены, что хотите изменить шаблон?<br><br>При смене шаблона будут временно сохранены изменения и перезагружена страница. После перезагрузки проверьте поля и сохраните ресурс.</div>
+          <div class="modal-foot"><div class="${focus(h, "modal-yes", note, "modal-btn yes")}">Да</div><div class="modal-btn">Нет</div></div>
+        </div>
+      </div>` : "";
+      return `<div class="frame-bg"></div>${side()}${tree(h, note)}
+        <section class="work">
+          <div class="crumb"><b>Website ›</b> ${state.resource || "Создать Документ"}</div>
+          <div class="top-actions"><div class="${saveCls}">Сохранить</div><div class="action">Закрыть</div></div>
+          <div class="tabs"><div class="tab active">Документ</div><div class="tab">Дополнительные поля (TV)</div><div class="tab">Настройки</div></div>
+          <div class="form">
+            <div class="left-form">
+              <div class="row">
+                <div class="field"><div class="label">Заголовок*</div><div class="input">${state.title || ""}</div></div>
+                <div class="field alias"><div class="label">Псевдоним</div><div class="${aliasCls}">${state.alias || ""}</div></div>
+              </div>
+              <div class="row"><div class="field"><div class="label">Расширенный заголовок</div><div class="input"></div></div></div>
+              <div class="row"><div class="field"><div class="label">Описание</div><div class="input big"></div></div><div class="field"><div class="label">Аннотация</div><div class="input big"></div></div></div>
+              <div class="label content-label">Содержимое</div>
+              ${editor(state, h, note)}
+              <div class="${toggleCls}"><span>Toggle Editor</span><span class="check ${state.editorOff ? "" : "on"}"></span></div>
+            </div>
+            ${rightColumn(state, h, note)}
+          </div>
+          ${dropdown}${modal}
+        </section>`;
+    }
+
+    function settings(slide) {
+      const state = slide.state || {};
+      const h = slide.highlight;
+      const note = slide.note;
+      const contentType = focus(h, "content-type", note, "select");
+      const toggles = focus(h, "settings-toggles", note, "toggle-box");
+      return `<div class="frame-bg"></div>${side()}${tree()}
+        <section class="work">
+          <div class="crumb"><b>Website ›</b> ${state.resource || "Ресурс"}</div>
+          <div class="top-actions"><div class="action save">Сохранить</div><div class="action">Закрыть</div></div>
+          <div class="tabs"><div class="tab">Документ</div><div class="tab">Дополнительные поля (TV)</div><div class="tab active">Настройки</div></div>
+          <div class="settings-grid">
+            <div class="settings-card">
+              <div class="setting-field"><div class="label">Тип ресурса*</div><div class="select"><span>Документ</span><span>▾</span></div></div>
+              <div class="setting-field"><div class="label">Тип содержимого*</div><div class="${contentType}"><span>${state.contentType || "HTML"}</span><span>▾</span></div></div>
+              <div class="setting-line"><span class="switch"></span><span>Контейнер</span></div>
+              <div class="setting-line"><span class="switch on"></span><span>Показывать в дереве</span></div>
+              <div class="setting-line"><span class="switch on"></span><span>Использовать псевдоним в пути</span></div>
+            </div>
+            <div class="settings-card">
+              <div class="setting-field"><div class="label">Родительский ресурс</div><div class="select"><span>Website</span><span>▾</span></div></div>
+              <div class="setting-field"><div class="label">Местонахождение содержимого</div><div class="select"><span>Встроенный</span><span>▾</span></div></div>
+              <div class="${toggles}">
+                <div class="setting-line"><span class="switch ${state.htmlEditor ? "on" : ""}"></span><span>Использовать HTML-редактор</span></div>
+                <div class="setting-line"><span class="switch ${state.searchable ? "on" : ""}"></span><span>Доступен для поиска</span></div>
+                <div class="setting-line"><span class="switch on"></span><span>Кэшируемый</span></div>
+                <div class="setting-line"><span class="switch on"></span><span>Очистить кэш</span></div>
+              </div>
+            </div>
+          </div>
+        </section>`;
+    }
+
+    function browser(slide) {
+      return `<div class="browser">
+        <div class="browser-bar"><div class="browser-buttons">‹  ›  ⟳</div><div class="browser-url">https://сайт.ru${slide.url.replace("https://сайт.ru", "")}</div></div>
+        <div class="browser-body">${slide.body}</div>
+      </div>`;
+    }
+
+    function cover(slide) {
+      const tips = slide.tips ? `<div class="tip-list">${slide.tips.map(t => `<div class="tip">${t}</div>`).join("")}</div>` : "";
+      return `<section class="cover">
+        <div class="cover-card">
+          <div class="cover-mark">M</div>
+          <div>
+            <div class="cover-kicker">${slide.kicker}</div>
+            <h1>${slide.title}</h1>
+            ${slide.subtitle ? `<p>${slide.subtitle}</p>` : ""}
+            ${tips}
+          </div>
+        </div>
+      </section>`;
+    }
+
+    function caption(slide, index) {
+      if (!slide.step) return `<div class="counter">${index + 1} / ${slides.length}</div>`;
+      const part = slide.part === "robots" ? `<span class="pill robot">Часть 2 · robots.txt</span>` : `<span class="pill">Часть 1 · sitemap.xml</span>`;
+      const warning = slide.warning ? `<div class="warning">⚠ ${slide.warning}</div>` : "";
+      return `<div class="counter">${index + 1} / ${slides.length}</div>
+        <section class="caption">
+          ${part}
+          <div class="step-title">Шаг ${slide.step}. ${slide.title}</div>
+          <div class="instruction">${slide.instruction}</div>
+          ${warning}
+        </section>`;
+    }
+
+    function render(index) {
+      const slide = slides[index];
+      let html = "";
+      if (slide.type === "cover") html = cover(slide);
+      if (slide.type === "admin") html = admin(slide);
+      if (slide.type === "settings") html = settings(slide);
+      if (slide.type === "browser") html = browser(slide);
+      stage.innerHTML = html + caption(slide, index);
+      pos.textContent = `${index + 1} / ${slides.length}`;
+    }
+
+    function fit() {
+      const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+      wrap.style.transform = `scale(${scale})`;
+    }
+
+    function go(delta) {
+      current = Math.max(0, Math.min(slides.length - 1, current + delta));
+      render(current);
+    }
+
+    function blobFromCanvas(canvas) {
+      return new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+    }
+
+    async function saveBlob(blob, name, dir) {
+      if (dir) {
+        const file = await dir.getFileHandle(name, {create:true});
+        const writable = await file.createWritable();
+        await writable.write(blob);
+        await writable.close();
+        return;
+      }
+      const a = document.createElement("a");
+      a.download = name;
+      a.href = URL.createObjectURL(blob);
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    }
+
+    async function exportAll() {
+      const button = document.getElementById("exportBtn");
+      let dir = null;
+      if ("showDirectoryPicker" in window) {
+        try {
+          dir = await window.showDirectoryPicker({mode:"readwrite"});
+        } catch (error) {
+          if (error && error.name === "AbortError") return;
+        }
+      }
+      button.disabled = true;
+      const previous = current;
+      wrap.style.transform = "scale(1)";
+      for (let i = 0; i < slides.length; i += 1) {
+        button.textContent = `Рендер ${i + 1}/${slides.length}`;
+        render(i);
+        await new Promise(resolve => setTimeout(resolve, 120));
+        const canvas = await html2canvas(stage, {
+          width:1920,
+          height:1080,
+          scale:1,
+          backgroundColor:"#edf1f4",
+          windowWidth:1920,
+          windowHeight:1080,
+          useCORS:true
+        });
+        const blob = await blobFromCanvas(canvas);
+        await saveBlob(blob, `frame-${String(i + 1).padStart(2, "0")}.png`, dir);
+      }
+      current = previous;
+      render(current);
+      fit();
+      button.disabled = false;
+      button.textContent = "Скачать кадры (PNG)";
+    }
+
+    document.getElementById("prevBtn").addEventListener("click", () => go(-1));
+    document.getElementById("nextBtn").addEventListener("click", () => go(1));
+    document.getElementById("exportBtn").addEventListener("click", exportAll);
+    document.addEventListener("keydown", event => {
+      if (event.key === "ArrowLeft") go(-1);
+      if (event.key === "ArrowRight") go(1);
+    });
+    window.addEventListener("resize", fit);
+    fit();
+    render(0);
+  </script>
+</body>
+</html>
